@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.env
+*.pem
+*.key
+.aws/
+data/raw/*.csv
+data/raw/*.zip
+data/raw/*.json
+*.json.gz
+*.parquet
+.DS_Store
+Thumbs.db

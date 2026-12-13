@@ -1,0 +1,7 @@
+"motivo","tipo_transacao","qtd_alertas","menor_valor_alerta","mediana_alerta","maior_valor_alerta"
+"FAVORECIDO_NAO_IDENTIFICADO","COMPRA A/V - R$ - APRES","646","7.7","472.33","33743.36"
+"FAVORECIDO_NAO_IDENTIFICADO","COMPRA A/V - INT$ - APRES","187","0.17","29.64","51129.32"
+"TRANSACAO_ACIMA_LIMITE","COMPRA A/V - R$ - APRES","95","5040.0","6757.06","33743.36"
+"TRANSACAO_ACIMA_LIMITE","Informações protegidas por sigilo","46","5263.86","27656.35","80506.1"
+"SAQUE_ACIMA_LIMITE","SAQUE - INT$ - APRES","34","1231.23","1716.9","4740.59"
+"TRANSACAO_ACIMA_LIMITE","COMPRA A/V - INT$ - APRES","8","9851.76","23569.68","51129.32"
