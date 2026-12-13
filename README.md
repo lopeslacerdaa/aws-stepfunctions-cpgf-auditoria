@@ -44,6 +44,8 @@ flowchart LR
 
 ![Grafo de Execucao no AWS Step Functions](docs/assets/11_sfn_inspetor_grafo_sucesso.png)
 
+![Fluxo de Resiliencia e Quarentena no Step Functions](docs/assets/12_sfn_inspetor_grafo_falha.png)
+
 ### Componentes Implantados
 
 | Camada (`Layer`) | Serviço AWS | Recurso / Identificador | Responsabilidade |
@@ -68,6 +70,10 @@ flowchart LR
 - **Parametrização Dinâmica e Cache em Memória (`cache_ugs`):** o dicionário em memória evita leituras repetidas no DynamoDB (`1 RCU / 1 WCU`) para múltiplas transações da mesma UG, enquanto limites individuais ficam desacoplados do código (incluindo fallback transparente em `cpgf-normalizar` para registros iniciais com `limite_transacao = 5000`).
 - **Privilégio Mínimo no IAM:** papéis com escopo restrito aos ARNs dos recursos do projeto (`s3:DeleteObject` restrito a `01-raw/incoming/*` na `CPGF-Lambda-Policy`, invocação apenas de `function:cpgf-*` e publicação exclusiva no tópico `cpgf-compliance-alerts`).
 - **Governança FinOps e Free Tier:** todas as camadas carregam tags `Project=cpgf-govspend`, `Env=dev`, `Owner=Administrator` e `Layer=<camada>`, monitoradas pelo orçamento `My Monthly Cost Budget` (`US$ 20,00`, gasto atual de `US$ 0,50` / `2,52%` em dezembro/2026 e previsto de `US$ 2,22`, status `Íntegro`).
+
+![Controle Parametrico por UG no DynamoDB](docs/assets/14_dynamodb_ug_controle.png)
+
+![Painel AWS Budgets e Controle FinOps](docs/assets/33_aws_budgets_visao_geral.png)
 
 ---
 
@@ -99,6 +105,10 @@ Após a ingestão automática de todos os 12 meses, a consulta consolidada no Am
 | `SEM_INFORMACAO` | Não | 8.829 | 9.029.303,08 | 0,17 | 98.564,82 |
 | `CPF_MASCARADO` | Não | 5.804 | 5.098.102,99 | 0,07 | 29.000,00 |
 | **Total Consolidado (12 meses)** | — | **175.550** | **136.385.087,51** | — | — |
+
+![Consulta Consolidada dos 12 Meses no Amazon Athena](docs/assets/15_athena_consulta_consolidada.png)
+
+![Boletins Mensais e Alerta de Falha via Amazon SNS](docs/assets/30_sns_caixa_entrada_12_meses.jpg)
 
 ---
 
