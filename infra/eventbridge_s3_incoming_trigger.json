@@ -1,0 +1,16 @@
+{
+  "source": ["aws.s3"],
+  "detail-type": ["Object Created"],
+  "detail": {
+    "bucket": {
+      "name": ["govspend-cpgf-datalake-9451"]
+    },
+    "object": {
+      "key": [
+        {
+          "wildcard": "01-raw/incoming/*.csv"
+        }
+      ]
+    }
+  }
+}

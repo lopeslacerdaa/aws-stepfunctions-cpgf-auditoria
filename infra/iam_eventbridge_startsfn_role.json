@@ -1,0 +1,11 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StartAuditoriaStateMachine",
+      "Effect": "Allow",
+      "Action": "states:StartExecution",
+      "Resource": "arn:aws:states:us-east-1:910149519451:stateMachine:cpgf-auditoria-pipeline"
+    }
+  ]
+}

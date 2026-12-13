@@ -1,0 +1,121 @@
+{
+  "Comment": "Orquestracao serverless de ingestao, normalizacao, auditoria e notificacao CPGF",
+  "StartAt": "ValidarNormalizarCPGF",
+  "States": {
+    "ValidarNormalizarCPGF": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:910149519451:function:cpgf-normalizar",
+        "Payload.$": "$"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro_execucao",
+          "Next": "NotificarFalhaSNS"
+        }
+      ],
+      "Next": "AgregarRefinedCPGF"
+    },
+    "AgregarRefinedCPGF": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "OutputPath": "$.Payload",
+      "Parameters": {
+        "FunctionName": "arn:aws:lambda:us-east-1:910149519451:function:cpgf-agregar",
+        "Payload.$": "$"
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro_execucao",
+          "Next": "NotificarFalhaSNS"
+        }
+      ],
+      "Next": "AvaliarAnomalias"
+    },
+    "AvaliarAnomalias": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.total_anomalias",
+          "NumericGreaterThan": 0,
+          "Next": "NotificarAnomaliasSNS"
+        }
+      ],
+      "Default": "ConcluidoSemAnomalias"
+    },
+    "NotificarAnomaliasSNS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:910149519451:cpgf-compliance-alerts",
+        "Subject.$": "$.assunto_sns",
+        "Message.$": "$.mensagem_sns"
+      },
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.erro_execucao",
+          "Next": "EncerrarComFalha"
+        }
+      ],
+      "Next": "ConcluidoComAlertas"
+    },
+    "ConcluidoComAlertas": {
+      "Type": "Succeed"
+    },
+    "ConcluidoSemAnomalias": {
+      "Type": "Succeed"
+    },
+    "NotificarFalhaSNS": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Parameters": {
+        "TopicArn": "arn:aws:sns:us-east-1:910149519451:cpgf-compliance-alerts",
+        "Subject": "[CPGF GovSpend] FALHA na execucao do pipeline",
+        "Message.$": "States.Format('Falha critica detectada na maquina de estados cpgf-auditoria-pipeline. Erro: {} | Causa: {}', $.erro_execucao.Error, $.erro_execucao.Cause)"
+      },
+      "Next": "EncerrarComFalha"
+    },
+    "EncerrarComFalha": {
+      "Type": "Fail",
+      "Error": "PipelineExecutionFailed",
+      "Cause": "Falha capturada no fluxo e notificada via Amazon SNS"
+    }
+  }
+}
