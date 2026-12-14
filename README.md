@@ -49,7 +49,7 @@ flowchart LR
     Norm --> S3Hist["S3 01-raw/historical/<br/>Lifecycle 7d"]
     Norm --> S3Quar["S3 04-quarantine/"]
     Aggr --> S3Ref["S3 03-refined/<br/>resumo_ug & anomalias_detalhe"]
-    SFN -->|Logs ALL (retencao 2 sem)| CW["CloudWatch Logs<br/>/aws/vendedlogs/states/cpgf-auditoria-pipeline-Logs"]
+    SFN -->|Logs ALL - retencao 2 sem| CW["CloudWatch Logs<br/>/aws/vendedlogs/states/cpgf-auditoria-pipeline-Logs"]
     S3Trusted --> Athena["Amazon Athena<br/>Banco cpgf_govspend"]
 ```
 
