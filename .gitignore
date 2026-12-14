@@ -14,3 +14,6 @@ data/raw/*.json
 *.parquet
 .DS_Store
 Thumbs.db
+*.docx
+docs/*_PD.pdf
+~$*
